@@ -1117,7 +1117,47 @@ fn left_sub_14_105() -> Result<()> {
 fn sub_ind_mmultiscripts_80_b_3() -> Result<()> {
     let expr = "<math><mmultiscripts><mi>P</mi><mn>1</mn><none/></mmultiscripts>
                            <mmultiscripts><mi>Q</mi><mprescripts/><mn>2</mn><none/></mmultiscripts></math>";
-    test_braille("Nemeth", expr, "⠠⠏⠂⠰⠆⠐⠠⠟")?;
+    test_braille("Nemeth", expr, "⠠⠏⠂⠐⠰⠆⠐⠠⠟")?;
+    return Ok(());
+}
+
+#[test]
+fn adjacent_right_and_left_script_owners() -> Result<()> {
+    // Nemeth 14.5.2 requires dot 5 between adjacent right and left scripts.
+    test_braille("Nemeth",
+        "<math><msubsup><mi>v</mi><mi>d</mi><mi>g</mi></msubsup><mmultiscripts><mi>r</mi><mprescripts/><mi>h</mi><none/></mmultiscripts></math>",
+        "⠧⠰⠙⠘⠛⠐⠰⠓⠐⠗")?;
+    test_braille("Nemeth",
+        "<math><mmultiscripts><mi>v</mi><none/><mi>g</mi></mmultiscripts><mmultiscripts><mi>r</mi><mprescripts/><mi>h</mi><none/></mmultiscripts></math>",
+        "⠧⠘⠛⠐⠰⠓⠐⠗")?;
+    test_braille("Nemeth",
+        "<math><msup><mi>v</mi><mi>g</mi></msup><msub><mi>r</mi><mi>h</mi></msub></math>",
+        "⠧⠘⠛⠐⠗⠰⠓")?;
+    return Ok(());
+}
+
+#[test]
+fn script_boundaries_without_a_left_owner() -> Result<()> {
+    // An empty pair has no script owner. A following baseline numeral still needs dot 5 (24.1.c).
+    test_braille("Nemeth",
+        "<math><mmultiscripts><mi>v</mi><mn>2</mn><none/></mmultiscripts><mmultiscripts><mi>r</mi><mprescripts/><none/><none/></mmultiscripts></math>",
+        "⠧⠆⠗")?;
+    test_braille("Nemeth",
+        "<math><mmultiscripts><mi>v</mi><mn>2</mn><none/></mmultiscripts><mn>9</mn></math>",
+        "⠧⠆⠐⠔")?;
+    // Invisible function application separates its operands without an extra script indicator.
+    test_braille("Nemeth",
+        "<math><msub><mi>v</mi><mn>2</mn></msub><mo>&#x2061;</mo><mmultiscripts><mi>r</mi><mprescripts/><mi>h</mi><none/></mmultiscripts></math>",
+        "⠧⠆⠀⠰⠓⠐⠗")?;
+    return Ok(());
+}
+
+#[test]
+fn nested_right_and_left_script_owners() -> Result<()> {
+    // Dot 5 separates the inner owners. The following script and base remain in the outer superscript.
+    test_braille("Nemeth",
+        "<math><msup><mi>b</mi><mrow><msup><mi>v</mi><mi>g</mi></msup><mmultiscripts><mi>r</mi><mprescripts/><mi>h</mi><none/></mmultiscripts></mrow></msup></math>",
+        "⠃⠘⠧⠘⠘⠛⠐⠘⠰⠓⠘⠗")?;
     return Ok(());
 }
 
