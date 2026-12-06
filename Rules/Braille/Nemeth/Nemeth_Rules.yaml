@@ -347,6 +347,13 @@
   replace:
   - x: "text()"
 
+- name: semicolon-in-script
+  tag: [mo, mtext, mi]
+  match: ".=';' and $NewScriptContext!=''"
+  replace:
+  - x: "$NewScriptContext"
+  - t: "𝐏⠆"  # preserve the indicated semicolon at this level (14.8.2)
+
 - name: default
   tag: mo
      # add spaces around comparison operators,

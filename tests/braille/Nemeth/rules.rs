@@ -952,6 +952,21 @@ fn nested_super_79_a_3() -> Result<()> {
 }
 
 #[test]
+fn semicolon_inside_script_preserves_level() -> Result<()> {
+    // Restate the owned level before indicated punctuation within a script (Nemeth 14.8.2).
+    test_braille("Nemeth",
+        "<math><msup><mi>y</mi><mrow><mi>u</mi><mtext>;</mtext><mi>v</mi></mrow></msup></math>",
+        "⠽⠘⠥⠘⠸⠆⠧")?;
+    test_braille("Nemeth",
+        "<math><msub><mo>∑</mo><mrow><mi>h</mi><mo>;</mo><mi>k</mi></mrow></msub><mi>b</mi></math>",
+        "⠨⠠⠎⠰⠓⠰⠸⠆⠅⠐⠃")?;
+    test_braille("Nemeth",
+        "<math><msub><mi>r</mi><mi>k</mi></msub><mo>;</mo></math>",
+        "⠗⠰⠅⠸⠆")?;
+    return Ok(());
+}
+
+#[test]
 fn punctuation_after_sup_79_b_2() -> Result<()> {
     let expr = "<math><msup><mi>x</mi><mn>2</mn></msup><mo>,</mo><msup><mi>x</mi><mn>3</mn></msup></math>";
     test_braille("Nemeth", expr, "⠭⠘⠆⠠⠀⠭⠘⠒")?;
