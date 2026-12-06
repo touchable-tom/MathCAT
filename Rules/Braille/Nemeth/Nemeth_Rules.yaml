@@ -338,9 +338,11 @@
   # Nemeth 15.15 and 15.16.2: preserve the shape and multiplicity of the modifier.
   tag: mo
   match:
-    - "(.='¨' or .='⃛' or .='⃜' or .='ˇ' or .='̌') and preceding-sibling::* and"
-    - "parent::*[self::m:mover or self::m:munder or self::m:munderover]
-                [*[1][(self::m:mi or self::m:mn) and string-length(.)=1]]"
+    - "preceding-sibling::* and parent::*[self::m:mover or self::m:munder or self::m:munderover] and"
+    - "(.='ˇ' or .='̌' or
+        ((.='¨' or .='⃛' or .='⃜') and
+         parent::*/*[1][((self::m:mi or self::m:mn) and string-length(.)=1) or
+                        (self::m:mtext and IsNode(., 'single-letter'))]))"
   replace:
     - test:
       - if: ".='¨'"

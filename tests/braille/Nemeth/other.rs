@@ -257,3 +257,17 @@ fn decomposed_negated_relations() -> Result<()> {
     test_braille("Nemeth", "<math><mi>u</mi><mo>∋&#x338;</mo><mi>v</mi></math>", "⠥⠀⠌⠈⠢⠀⠧")?;
     return test_braille("Nemeth", "<math><mi>u</mi><mo>∥</mo><mi>v</mi></math>", "⠥⠀⠫⠇⠀⠧");
 }
+
+#[test]
+fn wave003_single_letter_text_modifier() -> Result<()> {
+    // The rendered single letter has two dots, including when encoded as mtext.
+    test_braille("Nemeth", "<math><mover><mtext>v</mtext><mo>¨</mo></mover></math>", "⠐⠧⠣⠡⠡⠻")?;
+    return test_braille("Nemeth", "<math><munder><mtext>v</mtext><mo>&#x308;</mo></munder></math>", "⠐⠧⠩⠡⠡⠻");
+}
+
+#[test]
+fn wave003_caron_on_an_expression() -> Result<()> {
+    // A caret modifier applies to the whole scripted base.
+    let xml = "<math><mover><msup><mi>v</mi><mn>4</mn></msup><mo>ˇ</mo></mover></math>";
+    return test_braille("Nemeth", xml, "⠐⠧⠘⠲⠐⠣⠸⠩⠻");
+}
