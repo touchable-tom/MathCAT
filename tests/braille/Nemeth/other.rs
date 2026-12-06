@@ -247,3 +247,13 @@ fn mathematical_modifier_caron() -> Result<()> {
     test_braille("Nemeth", "<math><munder><mi>u</mi><mo>&#x30C;</mo></munder></math>", "⠐⠥⠩⠸⠩⠻")?;
     return Ok(());
 }
+
+#[test]
+fn decomposed_negated_relations() -> Result<()> {
+    // Nemeth 21.1: an oblique negation precedes the complete comparison sign.
+    test_braille("Nemeth", "<math><mi>u</mi><mo>∥&#x338;</mo><mi>v</mi></math>", "⠥⠀⠌⠫⠇⠀⠧")?;
+    test_braille("Nemeth", "<math><mi>u</mi><mo>∦</mo><mi>v</mi></math>", "⠥⠀⠌⠫⠇⠀⠧")?;
+    test_braille("Nemeth", "<math><mi>u</mi><mo>=&#x338;</mo><mi>v</mi></math>", "⠥⠀⠌⠨⠅⠀⠧")?;
+    test_braille("Nemeth", "<math><mi>u</mi><mo>∋&#x338;</mo><mi>v</mi></math>", "⠥⠀⠌⠈⠢⠀⠧")?;
+    return test_braille("Nemeth", "<math><mi>u</mi><mo>∥</mo><mi>v</mi></math>", "⠥⠀⠫⠇⠀⠧");
+}

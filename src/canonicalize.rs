@@ -4247,6 +4247,13 @@ impl CanonicalizeContext {
 		
 		let mo_text_ns = as_text(mo);
 		let mut mo_text = as_str!(mo_text_ns);
+		if let Some(base) = mo_text.strip_suffix('\u{0338}') {
+			// Compose only a negated operator with a canonical single-character equivalent.
+			static NEGATED_OPERATORS: phf::Map<&str, &str> = include!("negated-operators.in");
+			if let Some(&negated) = NEGATED_OPERATORS.get(base) {
+				mo_text = negated;
+			}
+		}
 		let parent = get_parent(mo);
 		let parent_name = name(parent);
 		let is_base = mo.preceding_siblings().is_empty();
