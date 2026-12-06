@@ -521,7 +521,7 @@
    variables:
      # we include ∑ and ∏ because Nemeth uses the look-alike Greek letters for them, and hence considers the large ops to be Greek letters
    - BaseOkForNumericScript: "*[1][BaseNode(.)[
-            (self::m:mi and (string-length()=1 or @data-chem-element or IsInDefinition(., 'Braille', 'FunctionNames'))) or
+            (self::m:mi and (IsNode(., 'single-letter') or @data-chem-element or IsInDefinition(., 'Braille', 'FunctionNames'))) or
             (self::m:mo and (.='∑' or .='∏'))]
           ]"
    match: "*[2][self::m:mn] and ($NewScriptContext = '') and $BaseOkForNumericScript"
@@ -576,7 +576,7 @@
       then: [x: "*[3]/*[1]"]
       else: [x: "*[3]"]
    - test:
-      if: "*[2][self::m:mn] and ($NewScriptContext = '') and *[1][BaseNode(.)[self::m:mi]]"
+      if: "*[2][self::m:mn] and ($NewScriptContext = '') and *[1][BaseNode(.)[self::m:mi and (IsNode(., 'single-letter') or @data-chem-element or IsInDefinition(., 'Braille', 'FunctionNames'))]]"
       then:
       - x: "*[2]"
       - test:
@@ -626,7 +626,7 @@
    variables:
    - OldScriptContext: "$NewScriptContext"
    # we include ∑ and ∏ because Nemeth uses the look-alike Greek letters for them, and hence considers the large ops to be Greek letters
-   - BaseOkForNumericScript: "*[1][BaseNode(.)[(self::m:mi and (string-length()=1 or IsInDefinition(., 'Braille', 'FunctionNames'))) or
+   - BaseOkForNumericScript: "*[1][BaseNode(.)[(self::m:mi and (IsNode(., 'single-letter') or @data-chem-element or IsInDefinition(., 'Braille', 'FunctionNames'))) or
                                                (self::m:mo and (.='∑' or .='∏'))]]"
    # computing the number of postscripts is messy because of <mprescripts> being optionally present -- we use "mod" to get the count right
    - Prescripts: "m:mprescripts/following-sibling::*"

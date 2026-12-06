@@ -336,7 +336,7 @@ impl Function for IsNode {
         // FIX: there is some conflict problem with xpath errors and error-chain
         //                .chain_err(|e| format!("Second arg to is_leaf is not a string: {}", e.to_string()))?;
         match kind.as_str() {
-            "simple" | "leaf" | "common_fraction" | "2D" | "modified" | "scripted" | "mathml" => (), 
+            "simple" | "leaf" | "single-letter" | "common_fraction" | "2D" | "modified" | "scripted" | "mathml" => (),
             _ => return Err( Error::Other { what: format!("Unknown argument value '{}' for IsNode",  kind.as_str()) } ),
         };
 
@@ -352,6 +352,7 @@ impl Function for IsNode {
                             match kind.as_str() {
                                 "simple" => IsNode::is_simple(e),
                                 "leaf"   => is_leaf_any_name(e),
+                                "single-letter" => is_single_letter(e),
                                 "2D" => IsNode::is_2D(e),
                                 "modified" => IsNode::is_modified(e),
                                 "scripted" => IsNode::is_scripted(e),
@@ -366,6 +367,15 @@ impl Function for IsNode {
                     )
             )
         );
+
+        fn is_single_letter(e: Element) -> bool {
+            if !is_leaf(e) {
+                return false;
+            }
+            let text = crate::canonicalize::as_text(e);
+            let mut chars = text.chars();
+            return chars.next().is_some_and(char::is_alphabetic) && chars.next().is_none();
+        }
 
         fn is_leaf_any_name(e: Element) -> bool {
             let children = e.children();

@@ -1088,6 +1088,24 @@ fn sub_ind_80_b_4() -> Result<()> {
 }
 
 #[test]
+fn numeric_subscript_requires_qualifying_letter() -> Result<()> {
+    // Nemeth 14.6: a symbol tagged mi is not necessarily a letter.
+    test_braille("Nemeth",
+        "<math><msub><mi>∅</mi><mn>47</mn></msub></math>",
+        "⠸⠴⠰⠲⠶")?;
+    test_braille("Nemeth",
+        "<math><msubsup><mi>∅</mi><mn>4</mn><mi>r</mi></msubsup></math>",
+        "⠸⠴⠰⠲⠘⠗")?;
+    test_braille("Nemeth",
+        "<math><msub><mi>v</mi><mn>5</mn></msub><mn>7</mn></math>",
+        "⠧⠢⠐⠶")?;
+    test_braille("Nemeth",
+        "<math><msub><mi>w</mi><msub><mi>r</mi><mn>4</mn></msub></msub></math>",
+        "⠺⠰⠗⠰⠰⠲")?;
+    return Ok(());
+}
+
+#[test]
 fn numeric_sub_81_a_1() -> Result<()> {
     let expr = "<math><mo>(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>1</mn><mo>)</mo></math>";
     test_braille("Nemeth", expr, "⠷⠭⠂⠬⠂⠾")?;
