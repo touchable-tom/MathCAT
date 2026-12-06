@@ -2972,3 +2972,15 @@ fn test_339() -> Result<()> {
 
 }
 
+
+/// Conventional variable italics do not add an English-letter indicator to an indexed letter.
+#[test]
+fn ordinary_italic_indexed_letters() -> Result<()> {
+    test_braille("Nemeth", "<math><msub><mi>𝑄</mi><mi>d</mi></msub></math>", "⠠⠟⠰⠙")?;
+    test_braille("Nemeth", "<math><msub><mi>𝑞</mi><mi>d</mi></msub></math>", "⠟⠰⠙")?;
+    test_braille("Nemeth", "<math><msub><mi>ℎ</mi><mi>d</mi></msub></math>", "⠓⠰⠙")?;
+    test_braille("Nemeth", "<math><msub><mi mathvariant='italic'>Q</mi><mi>d</mi></msub></math>", "⠠⠟⠰⠙")?;
+    test_braille("Nemeth", "<math><msub><mi>𝑸</mi><mi>d</mi></msub></math>", "⠸⠰⠠⠟⠰⠙")?;
+    test_braille("Nemeth", "<math><msub><mi>𝛳</mi><mi>d</mi></msub></math>", "⠨⠠⠹⠰⠙")?;
+    return Ok(());
+}
