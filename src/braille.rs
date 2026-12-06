@@ -813,16 +813,18 @@ fn nemeth_cleanup(_pref_manager: Ref<PreferenceManager>, raw_braille: String) ->
     let result = MULTI_177_5.replace_all(&result, "${1}m$2");
 //   debug!("MULTI:   \"{}\"", result);
 
+    let result = NUM_IND_9F.replace_all(&result, "${1}${2}n");
+    // The word-hyphen rule does not apply to an infix arithmetic minus.
+    let result = result.replace('−', "");
+
+//   debug!("IND_9F:  \"{}\"", result);
+
     let result = NUM_IND_9A.replace_all(&result, "${start}${minus}n");
     // debug!("IND_9A:  \"{}\"", result);
     let result = NUM_IND_9C.replace_all(&result, "${1}${2}n");
     let result = NUM_IND_9D.replace_all(&result, "${1}n");
     let result = NUM_IND_9E.replace_all(&result, "${face}n");
     let result = NUM_IND_9E_SHAPE.replace_all(&result, "${mod}n");
-    let result = NUM_IND_9F.replace_all(&result, "${1}${2}n");
-
-//   debug!("IND_9F:  \"{}\"", result);
-
     // 9b: insert after punctuation (optional minus sign)
     // common punctuation adds a space, so 9a handled it. Here we deal with other "punctuation" 
     // FIX other punctuation and reference symbols (9d)

@@ -190,7 +190,10 @@
         else_test:
             if: "not(preceding-sibling::*) and parent::*[1][name(.)='mrow' and preceding-sibling::*[1][name(.)='mo' and (.='+' or .='-')]]"
             then: [t: "m⠤"]
-            else: [t: "⠤"] 
+            else_test:
+                if: "self::m:mo and preceding-sibling::* and following-sibling::*"
+                then: [t: "−⠤"]  # keep the minus cell available for navigation highlighting
+                else: [t: "⠤"]
 
  - ".":                          # 0x002E (Full stop or decimal pt)
       # '.' is particularly tricky because we need to know if it is really numeric or not.

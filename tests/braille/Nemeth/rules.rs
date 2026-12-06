@@ -116,6 +116,21 @@ fn num_indicator_9_e_6() -> Result<()> {
 }
 
 #[test]
+fn binary_minus_after_adjacent_factors() -> Result<()> {
+    // A binary minus is not a hyphen after a word (Nemeth 3.3.1 and 3.4.1).
+    test_braille("Nemeth",
+        "<math><msub><mi>z</mi><mrow><mi>b</mi><mi>v</mi><mo>−</mo><mn>4</mn></mrow></msub></math>",
+        "⠵⠰⠃⠧⠤⠲")?;
+    test_braille("Nemeth",
+        "<math><mo>−</mo><mn>5</mn></math>",
+        "⠤⠼⠢")?;
+    test_braille("Nemeth",
+        "<math><mtext>3-to-7</mtext></math>",
+        "⠼⠒⠤⠞⠕⠤⠼⠶")?;
+    return Ok(());
+}
+
+#[test]
 fn num_indicator_9_f_1() -> Result<()> {
     // shortened to the math part (1-1) -- "correspondence" should probably be text and involves contractions
     let expr = "<math><mtext>1-to-1</mtext></math>";
