@@ -493,24 +493,24 @@
         then: [t: "m"]
 
 -
-  # From the chemistry guide, move the state from the subscript to after the script (5.3.2)
-  # Because this is chemistry, we know the scripts are at level 1
+  # A physical state follows the formula and its charge (Chemistry 5.3.2, 6.1.2).
   name: subscript-is-state
-  tag: msubsup
-  match: "*[2][@data-chem-state or (IsBracketed(., '(', ')') and *[2][@data-chem-state])]"
+  tag: [msub, msubsup, mmultiscripts]
+  match: "@data-chem-formula and count(*) <= 3 and
+          *[2][@data-chem-state or (IsBracketed(., '(', ')') and *[2][@data-chem-state])]"
   replace:
   - x: "*[1]"
-  - t: "↑"
-  - x: "*[3]"
-  - t: "b"   # chemistry -- returning to baseline
   - test:
-      if: "*[2][@data-chem-state]"
-      then:   # add the parens -- I didn't see this case in the chemistry guidelines, but this follows their idea
-      - t: "("
-      - x: "*[2]"
-      - t: ")"
-      else:
-      - x: "*[2]"
+      if: "*[3][not(self::m:none)]"
+      then:
+      - t: "↑"
+      - x: "*[3]"
+  - test:
+      - if: "*[2][@data-chem-state]"
+        then: [t: "W"]
+      - else_if: "*[3][not(self::m:none)]"
+        then: [t: "b"]
+  - x: "*[2]"
 
 -
    # implement rule 77 -- simple numeric (non-nested) subscript: don't use a subscript indicator

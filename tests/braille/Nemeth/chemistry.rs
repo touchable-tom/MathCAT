@@ -399,6 +399,26 @@ fn state_as_subscript_5_13() -> Result<()> {
 
 }
 
+// A bare physical state follows the formula on the baseline, separated by a space.
+#[test]
+fn bare_physical_state() -> Result<()> {
+    let expr = r#"<math intent=":chemical-formula"><msub><mi>Fe</mi><mi>s</mi></msub></math>"#;
+    test_braille("Nemeth", expr, "⠠⠋⠑⠀⠰⠎")?;
+    return Ok(());
+}
+
+// A single pair of right scripts represents the same charge and state in either encoding.
+#[test]
+fn bare_physical_state_after_charge() -> Result<()> {
+    let expr = r#"<math intent=":chemical-formula"><msubsup><mi>Fe</mi><mi>g</mi>
+        <mrow><mn>3</mn><mo>+</mo></mrow></msubsup></math>"#;
+    test_braille("Nemeth", expr, "⠠⠋⠑⠘⠒⠬⠀⠰⠛")?;
+    let multi = r#"<math intent=":chemical-formula"><mmultiscripts><mi>Fe</mi><mi>g</mi>
+        <mrow><mn>3</mn><mo>+</mo></mrow></mmultiscripts></math>"#;
+    test_braille("Nemeth", multi, "⠠⠋⠑⠘⠒⠬⠀⠰⠛")?;
+    return Ok(());
+}
+
 #[test]
 fn prescripts_5_14() -> Result<()> {
     let expr = r#"<math><mmultiscripts><mi>Es</mi><mprescripts/><mn>99</mn><mn>254</mn></mmultiscripts><mo>+</mo>
