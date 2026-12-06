@@ -1309,6 +1309,8 @@
  - "⩺": [t: "⠨⠂⠈⠨⠡⠻"]         # 0x2A7A (Greater than w circle inside)
  - "⩻": [t: "⠐⠐⠅⠣⠸⠦⠻"]        # 0x2A7B (Less-than w question mark above)
  - "⩼": [t: "⠐⠨⠂⠣⠸⠦⠻"]        # 0x2A7C (Greater-than w question mark above)
+ - "⩽": [t: "⠐⠅⠱"]              # 0x2A7D (Less-than or slanted equal to)
+ - "⩾": [t: "⠨⠂⠱"]              # 0x2A7E (Greater-than or slanted equal to)
  - "⪅": [t: "⠐⠅⠈⠱⠈⠱"]         # 0x2A85 (Less-than or approximate)
  - "⪆": [t: "⠨⠂⠈⠱⠈⠱"]         # 0x2A86 (Greater-than or approximate)
  - "⪋": [t: "⠐⠅⠨⠅⠨⠂"]         # 0x2A8B (Less-than above double-line equal above greater-than)

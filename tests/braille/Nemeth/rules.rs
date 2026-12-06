@@ -2020,6 +2020,18 @@ fn proportional_151_12() -> Result<()> {
 }
 
 #[test]
+fn comparison_with_slanted_bar_below() -> Result<()> {
+    // Code p. 21-5 gives the same sign for a horizontal or slanted bar below each comparison.
+    test_braille("Nemeth",
+        "<math><mn>4</mn><mo>⩽</mo><mn>8</mn></math>",
+        "⠼⠲⠀⠐⠅⠱⠀⠼⠦")?;
+    test_braille("Nemeth",
+        "<math><mn>4</mn><mo>⩾</mo><mn>8</mn></math>",
+        "⠼⠲⠀⠨⠂⠱⠀⠼⠦")?;
+    return Ok(());
+}
+
+#[test]
 fn comparison_ops_151_14() -> Result<()> {
     let expr = "<math><mo>{</mo><mi>x</mi><mo>|</mo><mn>0</mn><mo>≤</mo><mi>x</mi><mo>≤</mo><mn>1</mn><mo>}</mo></math>";
     test_braille("Nemeth", expr, "⠨⠷⠭⠀⠳⠀⠼⠴⠀⠐⠅⠱⠀⠭⠀⠐⠅⠱⠀⠼⠂⠨⠾")?;
