@@ -409,3 +409,11 @@ fn prescripts_5_14() -> Result<()> {
     return Ok(());
 
 }
+
+// Ordinary simultaneous scripts retain lower-then-upper order, including state-like letters.
+#[test]
+fn ordinary_scripts_with_state_letter() -> Result<()> {
+    let expr = r#"<math><msubsup><mi>k</mi><mi>s</mi><mo>∗</mo></msubsup></math>"#;
+    test_braille("Nemeth", expr, "⠅⠰⠎⠘⠈⠼")?;
+    return Ok(());
+}

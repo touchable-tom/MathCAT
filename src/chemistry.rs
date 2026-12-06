@@ -658,6 +658,15 @@ fn set_marked_chemistry_attr(mathml: Element, chem: &str) {
                     // don't mark as both formula and equation
                     mathml.set_attribute_value(chem_name, as_str!(maybe_attr.value()));
                 }
+                // A state-like letter is evidence during scoring, but has this role only in accepted chemistry.
+                if matches!(tag_name, "msub" | "msubsup" | "mmultiscripts") {
+                    for sub in mathml.children().into_iter().skip(1).map(as_element)
+                        .take_while(|child| name(*child) != "mprescripts").step_by(2) {
+                        if let Some(state) = chem_subscript_state(sub) {
+                            state.set_attribute_value(CHEM_STATE, "true");
+                        }
+                    }
+                }
                 for child in mathml.children() {
                     set_marked_chemistry_attr(as_element(child), chem);
                 };
@@ -1113,17 +1122,25 @@ fn likely_chem_equation(mathml: Element) -> i32 {
 }
 
 
+/// The state token of a bare or parenthesized physical-state subscript.
+fn chem_subscript_state(subscript: Element<'_>) -> Option<Element<'_>> {
+    if name(subscript) == "mi" && matches!(as_str!(as_text(subscript)), "s" | "l" | "g" | "aq" | "eau") {
+        return Some(subscript);
+    }
+    if name(subscript) == "mrow" && subscript.children().len() == 3 &&
+       IsBracketed::is_bracketed(subscript, "(", ")", false, true) {
+        return chem_subscript_state(as_element(subscript.children()[1]));
+    }
+    return None;
+}
+
 /// could be a number, a state ("(l)", "(g)", etc), or a number followed by a state
 fn likely_chem_subscript(subscript: Element) -> i32 {
     let subscript_name = name(subscript);
     if  subscript_name == "mn" && !as_text(subscript).contains('.') {
         return 0;       // not really much chem info about an integer subscript
-    } else if subscript_name == "mi" {
-        let text = as_text(subscript);
-        if text == "s" || text == "l" || text == "g" || text == "aq" || text == "eau" {
-            subscript.set_attribute_value(CHEM_STATE, "true");
-            return 2;
-        }
+    } else if chem_subscript_state(subscript).is_some() {
+        return 2;
     } else if subscript_name == "mrow" {
         // debug!("likely_chem_subscript:\n{}", mml_to_string(subscript));
         let children = subscript.children();
