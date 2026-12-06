@@ -217,3 +217,33 @@ fn repeated_unicode_prime_quadruple() -> Result<()> {
     test_braille("Nemeth", "<math><msup><mi>v</mi><mo>⁗</mo></msup></math>", "⠧⠄⠄⠄⠄")?;
     return Ok(());
 }
+
+#[test]
+fn mathematical_modifier_dots_above() -> Result<()> {
+    // A two-dot modifier on one letter uses both dots within the modifier.
+    test_braille("Nemeth", "<math><mover><mi>v</mi><mo>&#xA8;</mo></mover></math>", "⠐⠧⠣⠡⠡⠻")?;
+    return Ok(());
+}
+
+#[test]
+fn mathematical_modifier_dots_below() -> Result<()> {
+    // A combining diaeresis in the under slot is the corresponding lower modifier.
+    test_braille("Nemeth", "<math><munder><mi>v</mi><mo>&#x308;</mo></munder></math>", "⠐⠧⠩⠡⠡⠻")?;
+    return Ok(());
+}
+
+#[test]
+fn mathematical_modifier_dots_higher_counts() -> Result<()> {
+    // Three and four dots still belong to the same modifier slot.
+    test_braille("Nemeth", "<math><mover><mi>v</mi><mo>&#x20DB;</mo></mover></math>", "⠐⠧⠣⠡⠡⠡⠻")?;
+    test_braille("Nemeth", "<math><mover><mi>v</mi><mo>&#x20DC;</mo></mover></math>", "⠐⠧⠣⠡⠡⠡⠡⠻")?;
+    return Ok(());
+}
+
+#[test]
+fn mathematical_modifier_caron() -> Result<()> {
+    // A caron is an inverted caret. Moving it below the base changes the slot indicator.
+    test_braille("Nemeth", "<math><mover><mi>u</mi><mo>&#x2C7;</mo></mover></math>", "⠐⠥⠣⠸⠩⠻")?;
+    test_braille("Nemeth", "<math><munder><mi>u</mi><mo>&#x30C;</mo></munder></math>", "⠐⠥⠩⠸⠩⠻")?;
+    return Ok(());
+}

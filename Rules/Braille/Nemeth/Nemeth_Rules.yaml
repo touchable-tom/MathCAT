@@ -334,6 +334,23 @@
   match: "."
   replace: [x: "BrailleChars(., 'Nemeth')"]
 
+- name: mathematical-accent
+  # Nemeth 15.15 and 15.16.2: preserve the shape and multiplicity of the modifier.
+  tag: mo
+  match:
+    - "(.='¨' or .='⃛' or .='⃜' or .='ˇ' or .='̌') and preceding-sibling::* and"
+    - "parent::*[self::m:mover or self::m:munder or self::m:munderover]
+                [*[1][(self::m:mi or self::m:mn) and string-length(.)=1]]"
+  replace:
+    - test:
+      - if: ".='¨'"
+        then: [t: "⠡⠡"]
+      - else_if: ".='⃛'"
+        then: [t: "⠡⠡⠡"]
+      - else_if: ".='⃜'"
+        then: [t: "⠡⠡⠡⠡"]
+        else: [t: "⠸⠩"]
+
 - # add space after these ops when they are prefix operators
   # note: other shapes are <mi>s and canonicalization turns them into function calls (which will include spaces after them)
   name: prefix-geometry-ops
