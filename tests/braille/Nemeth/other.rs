@@ -203,3 +203,17 @@ fn letter_in_contact_with_both_grouping_signs() -> Result<()> {
     test_braille("Nemeth", "<math><mo>(</mo><mi>v</mi></math>", "⠷⠰⠧")?;
     return test_braille("Nemeth", "<math><mi>v</mi><mo>)</mo></math>", "⠰⠧⠾");
 }
+
+#[test]
+fn repeated_unicode_prime_triple() -> Result<()> {
+    // Three prime marks following a letter each occupy one dot-3 cell.
+    test_braille("Nemeth", "<math><msup><mi>v</mi><mo>‴</mo></msup></math>", "⠧⠄⠄⠄")?;
+    return Ok(());
+}
+
+#[test]
+fn repeated_unicode_prime_quadruple() -> Result<()> {
+    // A single quadruple-prime character represents four unspaced primes.
+    test_braille("Nemeth", "<math><msup><mi>v</mi><mo>⁗</mo></msup></math>", "⠧⠄⠄⠄⠄")?;
+    return Ok(());
+}
