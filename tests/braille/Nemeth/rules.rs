@@ -647,6 +647,14 @@ fn simple_frac_62_a_3() -> Result<()> {
 }
 
 #[test]
+fn explicit_fraction_slash() -> Result<()> {
+    // A slash meaning "over" is a fraction line (20.8). The stacked fraction keeps its limit indicators.
+    test_braille("Nemeth", "<math><mi>m</mi><mo>⁄</mo><mi>q</mi></math>", "⠍⠸⠌⠟")?;
+    test_braille("Nemeth", "<math><mfrac><mi>m</mi><mi>q</mi></mfrac></math>", "⠹⠍⠌⠟⠼")?;
+    return Ok(());
+}
+
+#[test]
 fn beveled_frac_62_b_1() -> Result<()> {
     let expr = "<math><mfrac bevelled='true'>
         <mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow>
