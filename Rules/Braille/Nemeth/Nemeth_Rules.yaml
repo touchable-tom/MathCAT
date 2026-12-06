@@ -301,6 +301,17 @@
      - x: "BrailleChars(., 'Nemeth')"
      - t: "w"    # after a function name, so lower case
 
+- # An author can mark a named prefix operator with mo, without an invisible ApplyFunction.
+  # Nemeth 18.4.1 requires a space between the unmodified name and its argument.
+  name: named-prefix-operator
+  tag: mo
+  match:
+     - "string-length(.) > 1 and translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', '') = '' and"
+     - "(not(@form) or @form='prefix') and parent::m:mrow[count(*)=2] and following-sibling::*[not(self::m:mo)]"
+  replace:
+     - x: "BrailleChars(., 'Nemeth')"
+     - t: "w"
+
 - name: default
   tag: mn
   match: "."

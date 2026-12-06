@@ -2310,3 +2310,16 @@ fn chem_2_5_1_mchem() -> Result<()> {
     test_braille("Nemeth", expr, "⠠⠉⠁⠠⠉⠆⠬⠆⠠⠓⠠⠕⠠⠓⠀⠫⠒⠒⠒⠕⠀⠠⠓⠸⠒⠻⠠⠉⠸⠿⠻⠠⠉⠸⠒⠻⠠⠓⠬⠠⠉⠁⠷⠠⠕⠠⠓⠾⠰⠆")?;
     return Ok(());
 }
+
+/// A named prefix operator has a space before its argument (Nemeth 18.4.1).
+/// Upright identifiers without the operator role stay together.
+#[test]
+fn named_prefix_operator_spacing() -> Result<()> {
+    test_braille("Nemeth", "<math><mo>Spec</mo><mi>D</mi></math>", "⠠⠎⠏⠑⠉⠀⠠⠙")?;
+    test_braille("Nemeth", "<math><mo>Spec</mo><mrow><mi>D</mi><mo>+</mo><mi>V</mi></mrow></math>", "⠠⠎⠏⠑⠉⠀⠠⠙⠬⠠⠧")?;
+    test_braille("Nemeth", "<math><mo form='prefix'>Proj</mo><mi>V</mi></math>", "⠠⠏⠗⠕⠚⠀⠠⠧")?;
+    test_braille("Nemeth", "<math><mo form='postfix'>Proj</mo><mi>V</mi></math>", "⠠⠏⠗⠕⠚⠠⠧")?;
+    test_braille("Nemeth", "<math><mi>Spec</mi><mo>&#x2061;</mo><mi>D</mi></math>", "⠠⠎⠏⠑⠉⠀⠠⠙")?;
+    test_braille("Nemeth", "<math><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>p</mi><mi mathvariant='normal'>e</mi><mi mathvariant='normal'>c</mi><mi>D</mi></math>", "⠠⠎⠏⠑⠉⠠⠙")?;
+    return Ok(());
+}
