@@ -193,3 +193,13 @@ fn styled_greek_capitals_bug_1016() -> Result<()> {
     }
     return Ok(());
 }
+
+#[test]
+fn letter_in_contact_with_both_grouping_signs() -> Result<()> {
+    // Nemeth 6.4.8: facing grouping signs identify the enclosed single letter.
+    test_braille("Nemeth", "<math><mo>(</mo><mi>v</mi><mo>)</mo></math>", "⠷⠧⠾")?;
+    test_braille("Nemeth", "<math><mfenced open='[' close=']'><mi>V</mi></mfenced></math>", "⠈⠷⠠⠧⠈⠾")?;
+    // 6.4.9: a single grouping sign leaves the ordinary letter-indicator rule in effect.
+    test_braille("Nemeth", "<math><mo>(</mo><mi>v</mi></math>", "⠷⠰⠧")?;
+    return test_braille("Nemeth", "<math><mi>v</mi><mo>)</mo></math>", "⠰⠧⠾");
+}

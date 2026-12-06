@@ -776,22 +776,21 @@ fn nemeth_cleanup(_pref_manager: Ref<PreferenceManager>, raw_braille: String) ->
     static COLLAPSE_SPACES: Lazy<Regex> = lazy_regex!(r"⠀⠀+");
 
 //   debug!("Before:  \"{}\"", raw_braille);
-    // replacements might overlap at boundaries (e.g., whitespace) -- need to repeat
+    // The ending delimiter can also be the start of the next match.
     let mut start = 0;
-    let mut result = String::with_capacity(raw_braille.len()+ raw_braille.len()/4);  // likely upper bound
-    while let Some(matched) = ADD_ENGLISH_LETTER_INDICATOR.find_at(&raw_braille, start) {
-        result.push_str(&raw_braille[start..matched.start()]);
-        let replacement = ADD_ENGLISH_LETTER_INDICATOR.replace(
-                &raw_braille[matched.start()..matched.end()], "${start}${open}E${letter}${close}");
-        // debug!("matched='{}', start/end={}/{}; replacement: {}", &raw_braille[matched.start()..matched.end()], matched.start(), matched.end(), replacement);
-        result.push_str(&replacement);
-        // put $end back on because needed for next match (e.g., whitespace at end and then start of next match)
-        // but it could also match because it was at the end, in which case "-1" is wrong -- tested after loop for that
-        start = matched.end() - 1;
+    let mut result = String::with_capacity(raw_braille.len()+ raw_braille.len()/4);
+    while let Some(caps) = ADD_ENGLISH_LETTER_INDICATOR.captures_at(&raw_braille, start) {
+        let letter = caps.name("letter").unwrap();
+        let end = caps.name("end").unwrap().start();
+        result.push_str(&raw_braille[start..letter.start()]);
+        // Nemeth 6.4.8–9: only a letter touching grouping signs on both sides is exempt.
+        if caps.name("open").is_none() || caps.name("close").is_none() {
+            result.push('E');
+        }
+        result.push_str(&raw_braille[letter.start()..end]);
+        start = end;
     }
-    if !raw_braille.is_empty() && ( start < raw_braille.len()-1 || "WP,".contains(raw_braille.chars().nth_back(0).unwrap()) ) {       // see comment about $end above
-        result.push_str(&raw_braille[start..]);
-    }
+    result.push_str(&raw_braille[start..]);
 //   debug!("ELIs:    \"{}\"", result);
 
     let result = NUM_IND_ENCLOSED_LIST.replace_all(&result, "wn${1}");
