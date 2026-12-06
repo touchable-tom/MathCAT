@@ -271,3 +271,11 @@ fn wave003_caron_on_an_expression() -> Result<()> {
     let xml = "<math><mover><msup><mi>v</mi><mn>4</mn></msup><mo>ˇ</mo></mover></math>";
     return test_braille("Nemeth", xml, "⠐⠧⠘⠲⠐⠣⠸⠩⠻");
 }
+
+#[test]
+fn wave003_crossed_h_identifier() -> Result<()> {
+    // The crossed-h sign is the same in either Unicode spelling of the mathematical identifier.
+    test_braille("Nemeth", "<math><mi>ħ</mi></math>", "⠈⠓")?;
+    test_braille("Nemeth", "<math><mi>ℏ</mi></math>", "⠈⠓")?;
+    return test_braille("Nemeth", "<math><mi>ħ</mi><mo>+</mo><mi>ℏ</mi></math>", "⠈⠓⠬⠈⠓");
+}

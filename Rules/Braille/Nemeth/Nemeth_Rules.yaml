@@ -329,6 +329,11 @@
      - x: "BrailleChars(., 'Nemeth')"
      - t: "w"
 
+- name: crossed-h-identifier
+  tag: mi
+  match: ".='ħ'"
+  replace: [x: "'ℏ'"]  # Nemeth 23.4 uses the same crossed h sign.
+
 - name: default
   tag: mn
   match: "."
