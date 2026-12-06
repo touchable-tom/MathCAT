@@ -146,3 +146,16 @@ fn w3c_binomial_coefficient() -> Result<()> {
     // The W3C alias reuses binomial speech without changing inferred semantics.
     test_w3c_speech("<math><mrow intent='binomial-coefficient($n,$k)'><mn arg='n'>7</mn><mn arg='k'>3</mn></mrow></math>", "7 choose 3")
 }
+
+#[test]
+fn w3c_blank_empty_application() -> Result<()> {
+    // The Core concept has zero arguments; an explicit empty list keeps the blank.
+    let fill = "<math><mo id='fill' intent='blank()'>?</mo></math>";
+    test_w3c_speech(fill, "blank")?;
+    test_w3c_speech("<math><mo intent=' BLANK ( ) '>?</mo></math>", "blank")?;
+    test_braille("Nemeth", fill, "⠿")?;
+    init_nav("en", fill)?;
+    set_preference("IntentErrorRecovery", "Error")?;
+    assert!(do_navigate_command("ReadCurrent")?.contains("blank"));
+    return Ok(());
+}

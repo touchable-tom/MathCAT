@@ -878,13 +878,18 @@ fn build_intent<'b, 'r, 'c, 's:'c, 'm:'c>(rules_with_context: &'r mut SpeechRule
         Token::ConceptOrLiteral(word) | Token::Number(word) => {
             // A concept that only renames a leaf (no arguments) keeps that leaf's id.
             // Later literals minted from the same intent still need a distinct `-literal-N` id.
+            // The Core dictionary defines blank with zero arguments. Treat a complete
+            // bare application like the corresponding concept so it keeps the carrier ID.
+            let empty_blank = word.eq_ignore_ascii_case("blank") &&
+                lex_state.remaining_str.strip_prefix('(').is_some_and(|rest| rest.trim_start() == ")");
             let mut is_leaf_concept = false;
             let (leaf_name, leaf_text) = if let Token::Number(_) = lex_state.token {
                 ("mn", word)
             } else if let Token::ConceptOrLiteral(word) = lex_state.token &&
                 is_concept_name(lex_state.remaining_str) {
                 is_leaf_concept = is_leaf(mathml);
-                (word, if is_leaf_concept { as_str!(as_text(mathml)) } else { "" })
+                let concept = if empty_blank { "blank" } else { word };
+                (concept, if is_leaf_concept { as_str!(as_text(mathml)) } else { "" })
             } else {
                 ("mi", word)
             };
@@ -899,6 +904,10 @@ fn build_intent<'b, 'r, 'c, 's:'c, 'm:'c>(rules_with_context: &'r mut SpeechRule
                 if word == raw_intent_attr.as_deref().unwrap_or_default() {as_str!(mathml_name)} else {leaf_name});
             intent.set_text(leaf_text);       // '-' and '_' get removed by the rules.
             lex_state.get_next()?;
+            if empty_blank {
+                lex_state.get_next()?; // ')'
+                lex_state.get_next()?; // end of the expression
+            }
             if let Token::Property(_) = lex_state.token {
                 let properties = get_properties(lex_state)?;
                 intent.set_attribute_value(INTENT_PROPERTY, &properties);
