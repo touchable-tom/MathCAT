@@ -616,11 +616,14 @@
          - x: "*[3]/*[position()>1]"
    - test:
       # emit level indicator if something follows or the closest non-mrow is an element with a close tag [80(a)]
-      if: "not( (parent::m:msubsup and count(following-sibling::*)=1) or following-sibling::*[2][self::m:mmultiscripts and *[self::m:mprescripts]] )" # first child is likely invisible times
-      then_test:
-         if: "$OldScriptContext != ''"
-         then: [x: "$OldScriptContext"]
-         else: [t: "b"]
+      - if: "following-sibling::*[1][self::m:mo and .='⁢'] and
+             following-sibling::*[2][self::m:mmultiscripts and m:mprescripts/following-sibling::*[not(self::m:none)]]"
+        then: [t: "m"]
+      - else_if: "not(parent::m:msubsup and count(following-sibling::*)=1)"
+        then_test:
+            if: "$OldScriptContext != ''"
+            then: [x: "$OldScriptContext"]
+            else: [t: "b"]
 
 -
    # Implement rules 75 - 83 for some general cases via mmultiscripts: (issue #234).

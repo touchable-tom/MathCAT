@@ -1094,6 +1094,18 @@ fn sub_ind_80_b_3() -> Result<()> {
 }
 
 #[test]
+fn right_primed_subscript_followed_by_left_subscript() -> Result<()> {
+    // Change owner before the following left script, even when a prime was emitted first.
+    test_braille("Nemeth",
+        "<math><msubsup><mi>v</mi><mi>d</mi><mo>′</mo></msubsup><mmultiscripts><mi>r</mi><mprescripts/><mi>h</mi><none/></mmultiscripts></math>",
+        "⠧⠄⠰⠙⠐⠰⠓⠐⠗")?;
+    test_braille("Nemeth",
+        "<math><msubsup><mi>v</mi><mi>d</mi><mo>′</mo></msubsup><msub><mi>r</mi><mi>h</mi></msub></math>",
+        "⠧⠄⠰⠙⠐⠗⠰⠓")?;
+    return Ok(());
+}
+
+#[test]
 fn left_sub_14_105() -> Result<()> {
     // Right Numeric Subscript and Left Subscript
     let expr = "<math><msub><mi>P</mi><mn>1</mn></msub><mmultiscripts><mi>Q</mi><mprescripts/><mn>2</mn><none/></mmultiscripts></math>";
