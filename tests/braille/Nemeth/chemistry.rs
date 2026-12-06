@@ -389,6 +389,16 @@ fn state_5_10() -> Result<()> {
 
 }
 
+// Explicit chemical intent preserves the state parentheses and places the charge first.
+#[test]
+fn explicit_formula_with_parenthesized_state() -> Result<()> {
+    let expr = r#"<math intent=":chemical-formula"><msubsup><mi>Fe</mi>
+        <mrow><mo>(</mo><mi>aq</mi><mo>)</mo></mrow>
+        <mrow><mn>3</mn><mo>+</mo></mrow></msubsup></math>"#;
+    test_braille("Nemeth", expr, "⠠⠋⠑⠘⠒⠬⠐⠷⠁⠟⠾")?;
+    return Ok(());
+}
+
 #[test]
 fn state_as_subscript_5_13() -> Result<()> {
     let expr = r#"<math><msubsup><mi>Sn</mi>

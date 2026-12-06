@@ -303,7 +303,7 @@ fn clean_mrow_children_restructure_pass<'a>(old_children: &[Element<'a>]) -> Opt
                     let preceding = child.preceding_siblings();
                     let following = child.following_siblings();
                     if !preceding.is_empty() &&
-                       ( has_inherited_property(child, "chemical-formula") ||
+                       ( (likely_chemistry_op > 0 && has_inherited_property(child, "chemical-formula")) ||
                          preceding.iter().all(|&child| {
                             let child = as_element(child);
                             name(child)=="mn" || child.attribute(MAYBE_CHEMISTRY).is_some()}) &&
