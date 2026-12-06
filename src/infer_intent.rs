@@ -961,6 +961,29 @@ fn clear_nofix_property(intent: Element) {
     }
 }
 
+/// Match a concept name with no arguments, using the same tokenization as speech intent.
+pub(crate) fn is_zero_arg_intent(intent: &str, concept: &str) -> bool {
+    let Ok(mut state) = LexState::init(intent) else { return false; };
+    if !matches!(state.token, Token::ConceptOrLiteral(name) if !name.starts_with('_') && name.eq_ignore_ascii_case(concept)) {
+        return false;
+    }
+    // Properties may follow the name or an explicit empty argument list (MathML 4 §5.1).
+    let mut has_parentheses = false;
+    loop {
+        match state.get_next() {
+            Ok(Token::None) => return true,
+            Ok(Token::Property(_)) => (),
+            Ok(Token::Terminal("(")) if !has_parentheses => {
+                if !matches!(state.get_next(), Ok(Token::Terminal(")"))) {
+                    return false;
+                }
+                has_parentheses = true;
+            },
+            _ => return false,
+        }
+    }
+}
+
 /// True when `word` is the head of this element's intent value, not a later literal argument.
 fn intent_attr_head_is(raw_intent: &str, word: &str) -> bool {
     let Some(rest) = raw_intent.trim().strip_prefix(word) else {

@@ -1302,6 +1302,18 @@ impl LongDivNeighbor {
     }
 }
 
+/// IsZeroArgIntent(intent, concept) matches the current concept, excluding nested uses.
+pub struct IsZeroArgIntent;
+impl Function for IsZeroArgIntent {
+    fn evaluate<'d>(&self, _context: &context::Evaluation<'_, 'd>, args: Vec<Value<'d>>) -> Result<Value<'d>, Error> {
+        let mut args = Args(args);
+        args.exactly(2)?;
+        let concept = args.pop_string()?;
+        let intent = args.pop_string()?;
+        return Ok(Value::Boolean(crate::infer_intent::is_zero_arg_intent(&intent, &concept)));
+    }
+}
+
 /// IsBlank(node)
 /// True if the text of `node` is only spaces (including no-break spaces), as it is for a blank cell of elementary math
 /// (e.g., `<none/>`, or an `mtext` with a no-break space). False if `node` is empty.
@@ -2757,6 +2769,7 @@ pub fn register_mathcat_xpath_functions(context: &mut Context) {
     context.set_function("EdgeNode", EdgeNode);
     context.set_function("LongDivNeighbor", LongDivNeighbor);
     context.set_function("IsBlank", IsBlank);
+    context.set_function("IsZeroArgIntent", IsZeroArgIntent);
     context.set_function("SpeakIntentName", SpeakIntentName);
     context.set_function("IntentFunctionUseArityPath", IntentFunctionUseArityPath);
     context.set_function("IntentFunctionGlueBefore", IntentFunctionGlueBefore);

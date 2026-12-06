@@ -2390,3 +2390,28 @@ fn named_prefix_operator_spacing() -> Result<()> {
     test_braille("Nemeth", "<math><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>p</mi><mi mathvariant='normal'>e</mi><mi mathvariant='normal'>c</mi><mi>D</mi></math>", "⠠⠎⠏⠑⠉⠠⠙")?;
     return Ok(());
 }
+
+#[test]
+fn blank_concept_on_question_mark() -> Result<()> {
+    // Section 11.1.1 gives a general omission cell for a question mark denoting a blank.
+    test_braille("Nemeth", "<math><mi intent='blank'>?</mi></math>", "⠿")?;
+    test_braille("Nemeth", "<math><mi intent='  BlAnK  '>?</mi></math>", "⠿")?;
+    test_braille("Nemeth", "<math><mi intent=':blank'>?</mi></math>", "⠿")?;
+    test_braille("Nemeth", "<math><mi intent='blank:blank'>?</mi></math>", "⠿")?;
+    test_braille("Nemeth", "<math><mi intent='blanket'>?</mi></math>", "⠦")?;
+    test_braille("Nemeth", "<math><mi intent='blank :silent'>?</mi></math>", "⠿")?;
+    test_braille("Nemeth", "<math><mi intent='blank()'>?</mi></math>", "⠿")?;
+    test_braille("Nemeth", "<math><mi intent='blank(1)'>?</mi></math>", "⠦")?;
+    return test_braille("Nemeth", "<math><mi intent='f(blank)'>?</mi></math>", "⠦");
+}
+
+#[test]
+fn blank_concept_preserves_omission_form_and_spacing() -> Result<()> {
+    // A blank operand survives whitespace cleanup; a missing comparison retains comparison spacing.
+    test_braille("Nemeth", "<math><mn>7</mn><mo>+</mo><mspace intent='blank' width='0.2em'/><mo>=</mo><mn>8</mn></math>", "⠼⠶⠬⠿⠀⠨⠅⠀⠼⠦")?;
+    test_braille("Nemeth", "<math><mn>3</mn><mo>×</mo><mn>2</mn><mo intent='blank'>?</mo><mn>8</mn></math>", "⠼⠒⠈⠡⠆⠀⠿⠀⠼⠦")?;
+    // 11.1.2 uses a long dash for a printed underscore, and 11.1.3 preserves a drawn shape.
+    test_braille("Nemeth", "<math><mi intent='blank'>__</mi></math>", "⠤⠤⠤⠤")?;
+    test_braille("Nemeth", "<math><mo intent='blank'>□</mo></math>", "⠫⠲")?;
+    return test_braille("Nemeth", "<math><menclose notation='box' intent='blank'><mi>n</mi></menclose></math>", "⠫⠲⠸⠫⠝⠻");
+}

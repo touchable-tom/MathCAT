@@ -39,6 +39,23 @@
    replace: 
    - t: "⠿"
 
+- # An explicit fill-in blank keeps its print form (Nemeth 11.1.1–3).
+  name: blank-concept
+  tag: "!*"
+  match:
+  - "@intent and IsZeroArgIntent(@intent, 'blank') and"
+  - "(IsNode(., 'leaf') or ((self::m:mrow or self::m:math) and count(*)=1 and IsNode(*[1], 'leaf'))) and"
+  - "(IsBlank(.) or translate(., '_-‐‑‒–—―−', '') = '?' or translate(., '_-‐‑‒–—―−', '') = '')"
+  replace:
+  - test:
+      if: "IsBlank(.) or contains(., '?')"
+      then_test:
+        # As in the omissions rule, a possible comparison is spaced like the material it replaces.
+        if: "parent::m:mrow and not(preceding-sibling::*[1][self::m:mo] or following-sibling::*[1][self::m:mo])"
+        then: [t: "W⠿W"]
+        else: [t: "⠿"]
+      else: [x: "'―'"]   # use the existing long-dash spacing rule
+
 -
    name: default
    tag: msqrt

@@ -2742,7 +2742,9 @@ impl CanonicalizeContext {
 			let mut whitespace: Option<f64> = None;
 			while i < children.len() {
 				let child = as_element(children[i]);
-				let is_child_whitespace = name(child) == "mtext" && as_text(child) == "\u{00A0}";
+				// An authored fill-in blank occupies an operand; its width cannot be folded into its neighbor.
+				let is_child_whitespace = name(child) == "mtext" && as_text(child) == "\u{00A0}" &&
+					!child.attribute_value(INTENT_ATTR).as_deref().is_some_and(|s| crate::infer_intent::is_zero_arg_intent(s, "blank"));
 				// debug!("merge_whitespace: i={}, whitespace={:?}, mtext set={} {}",
 				// 		i, whitespace, previous_mtext_with_width.is_some(), mml_to_string(child));
 				if is_child_whitespace {
