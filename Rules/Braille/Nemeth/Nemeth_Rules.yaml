@@ -339,6 +339,12 @@
   match: "."
   replace: [x: "BrailleChars(., 'Nemeth')"]
 
+- name: serif-set-operator
+  # Unicode standardized variation sequences: the serifs do not change the Nemeth sign.
+  tag: [mi, mo]
+  match: ".='∪\uFE00' or .='∩\uFE00'"
+  replace: [x: "BrailleChars(., 'Nemeth', 1, 2)"]
+
 - name: mathematical-accent
   # Nemeth 15.15 and 15.16.2: preserve the shape and multiplicity of the modifier.
   tag: mo

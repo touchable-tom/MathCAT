@@ -306,3 +306,15 @@ fn wave004_comparison_negation_retains_comparison_spacing() -> Result<()> {
     test_braille("Nemeth", r#"<math><mi>v</mi><mo>∉</mo><mi>w</mi></math>"#, "⠧⠀⠌⠈⠑⠀⠺")?;
     return Ok(());
 }
+
+#[test]
+fn wave004_serif_variants_of_union_and_intersection() -> Result<()> {
+    // The standardized serif forms remain the same union and intersection signs (Rule 20).
+    test_braille("Nemeth", r#"<math><mi>v</mi><mi>∪︀</mi><mi>w</mi></math>"#, "⠧⠨⠬⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>∪︀</mo><mi>w</mi></math>"#, "⠧⠨⠬⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mi>∩︀</mi><mi>w</mi></math>"#, "⠧⠨⠩⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>∩︀</mo><mi>w</mi></math>"#, "⠧⠨⠩⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>∪</mo><mi>w</mi></math>"#, "⠧⠨⠬⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>∩</mo><mi>w</mi></math>"#, "⠧⠨⠩⠺")?;
+    return Ok(());
+}
