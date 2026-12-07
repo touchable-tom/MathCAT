@@ -329,3 +329,14 @@ fn wave004_retain_multiple_dots_over_a_compound_expression() -> Result<()> {
     test_braille("Nemeth", r#"<math><mover><mi>v</mi><mo>̇</mo></mover></math>"#, "⠐⠧⠣⠡⠻")?;
     return Ok(());
 }
+
+#[test]
+fn wave004_compare_nested_inclusion_signs() -> Result<()> {
+    // Nested signs use the two inclusion components with superposition and a terminator (21.12).
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>⋐</mo><mi>w</mi></math>"#, "⠧⠀⠸⠐⠅⠈⠸⠐⠅⠻⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>⋑</mo><mi>w</mi></math>"#, "⠧⠀⠸⠨⠂⠈⠸⠨⠂⠻⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>⊂</mo><mi>w</mi></math>"#, "⠧⠀⠸⠐⠅⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>⊃</mo><mi>w</mi></math>"#, "⠧⠀⠸⠨⠂⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>≪</mo><mi>w</mi></math>"#, "⠧⠀⠐⠅⠈⠐⠅⠻⠀⠺")?;
+    return Ok(());
+}

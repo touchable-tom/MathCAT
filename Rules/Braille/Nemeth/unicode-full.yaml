@@ -1152,6 +1152,8 @@
  - "⋗": [t: "⠡⠈⠨⠂⠻"]          # 0x22D7 (Greater-than w dot)
  - "⋘": [t: "⠐⠅⠈⠐⠅⠈⠐⠅⠻"]      # 0x22D8 (Much less-than)
  - "⋙": [t: "⠨⠂⠈⠨⠂⠈⠨⠂⠻"]      # 0x22D9 (Much greater-than)
+ - "⋐": [t: "⠸⠐⠅⠈⠸⠐⠅⠻"]       # 0x22D0 (Nested subset, BANA 21.12)
+ - "⋑": [t: "⠸⠨⠂⠈⠸⠨⠂⠻"]       # 0x22D1 (Nested superset, BANA 21.12)
  - "⋲": [t: "⠱⠈⠈⠑⠻"]          # 0x22F2 (Element of w long horizontal stroke)
  - "⋵": [t: "⠐⠈⠑⠣⠡⠻"]         # 0x22F5 (Element of w dot above)
  - "⋶": [t: "⠱⠈⠑"]            # 0x22F6 (Element of w overbar)
