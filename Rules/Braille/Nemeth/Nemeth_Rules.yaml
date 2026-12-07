@@ -350,10 +350,7 @@
   tag: mo
   match:
     - "preceding-sibling::* and parent::*[self::m:mover or self::m:munder or self::m:munderover] and"
-    - "(.='ˇ' or .='̌' or
-        ((.='¨' or .='⃛' or .='⃜') and
-         parent::*/*[1][((self::m:mi or self::m:mn) and string-length(.)=1) or
-                        (self::m:mtext and IsNode(., 'single-letter'))]))"
+    - ".='ˇ' or .='̌' or .='¨' or .='⃛' or .='⃜'"
   replace:
     - test:
       - if: ".='¨'"

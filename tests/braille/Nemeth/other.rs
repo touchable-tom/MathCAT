@@ -318,3 +318,14 @@ fn wave004_serif_variants_of_union_and_intersection() -> Result<()> {
     test_braille("Nemeth", r#"<math><mi>v</mi><mo>∩</mo><mi>w</mi></math>"#, "⠧⠨⠩⠺")?;
     return Ok(());
 }
+
+#[test]
+fn wave004_retain_multiple_dots_over_a_compound_expression() -> Result<()> {
+    // Directly-over/under modifiers retain all their dots and apply to the authored base (15.2, 15.16).
+    test_braille("Nemeth", r#"<math><mover><msub><mi>v</mi><mi>q</mi></msub><mo>¨</mo></mover></math>"#, "⠐⠧⠰⠟⠐⠣⠡⠡⠻")?;
+    test_braille("Nemeth", r#"<math><munderover><mo>=</mo><mo>¨</mo><mo>¨</mo></munderover></math>"#, "⠐⠨⠅⠩⠡⠡⠣⠡⠡⠻")?;
+    test_braille("Nemeth", r#"<math><mo>⩷</mo></math>"#, "⠐⠨⠅⠩⠡⠡⠣⠡⠡⠻")?;
+    test_braille("Nemeth", r#"<math><mover><mi>v</mi><mo>˙</mo></mover></math>"#, "⠐⠧⠣⠡⠻")?;
+    test_braille("Nemeth", r#"<math><mover><mi>v</mi><mo>̇</mo></mover></math>"#, "⠐⠧⠣⠡⠻")?;
+    return Ok(());
+}
