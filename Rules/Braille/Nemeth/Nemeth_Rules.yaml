@@ -404,6 +404,9 @@
      # We exclude chemical bonds as they aren't comparison operators
      # We also exclude up/down arrows as per the 3.2.4 of the chem spec
   match: "."
+  variables:
+    # These whole comparison tokens have no precomposed negated Unicode equivalent.
+    - NegatedOverlay: ".='∝̸' or .='⟂̸' or .='≪̸'"
   replace:
   - test:
       if: "parent::*[self::m:mrow] and not(@data-chemical-bond) and
@@ -416,11 +419,14 @@
           - test:
               if: "$NewScriptContext!=''" # Rule 79g
               then: [x: "$NewScriptContext"]
+  - test:
+      if: "$NegatedOverlay"
+      then: [t: "⠌"]  # BANA 21.1
   - x: "BrailleChars(., 'Nemeth', 1, 2)"
   - test:
       # "insert:" doesn't work because "text()" returns a single text node. Potentially, that could be special cased in "insert"
       # instead we do the ugly thing and pick off up to four chars and call it a day after that
-      if: "string-length(text()) > 1"
+      if: "not($NegatedOverlay) and string-length(text()) > 1"
       then:
       - test:
           if: "IsInDefinition(substring(., 1, 1), 'Braille', 'NemethComparisonOperators') and IsInDefinition(substring(., 2, 1), 'Braille', 'NemethComparisonOperators')"
@@ -450,7 +456,7 @@
   - test:  # NemethPunctAndOpenAfterSymbols test is Rule 151, NemethComparisonOperators test is Rule 149 
            # tilde test is a guess as to what is right -- all tildes and in a prefix location, don't treat as comparison operator
       if: "parent::*[self::m:mrow] and not(@data-chemical-bond) and
-           IsInDefinition(substring(., string-length(.), 1), 'Braille', 'NemethComparisonOperators') and
+           ($NegatedOverlay or IsInDefinition(substring(., string-length(.), 1), 'Braille', 'NemethComparisonOperators')) and
            not( translate(., '∼', '')='' and not(preceding-sibling::*) ) and
            not( following-sibling::*[1][IsInDefinition(., 'Braille', 'NemethPunctAndOpenAfterSymbols')] )"
       then: [t: "w"]

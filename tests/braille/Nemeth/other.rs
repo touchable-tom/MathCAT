@@ -291,3 +291,18 @@ fn wave004_visible_not_uses_technical_fallback() -> Result<()> {
     test_braille("Nemeth", r#"<math><mi>v</mi><mo>⁢</mo><mi>w</mi></math>"#, "⠧⠺")?;
     return Ok(());
 }
+
+#[test]
+fn wave004_comparison_negation_retains_comparison_spacing() -> Result<()> {
+    // Rule 21.1 prefixes the entire comparison. Separate ordinary infix spacing remains (21.13).
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>∝̸</mo><mi>w</mi></math>"#, "⠧⠀⠌⠸⠿⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>⟂̸</mo><mi>w</mi></math>"#, "⠧⠀⠌⠫⠏⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>≪̸</mo><mi>w</mi></math>"#, "⠧⠀⠌⠐⠅⠈⠐⠅⠻⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>⋠</mo><mi>w</mi></math>"#, "⠧⠀⠌⠨⠐⠅⠱⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>⋠</mo><mi>w</mi></math>"#, "⠧⠀⠌⠨⠐⠅⠱⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>⋡</mo><mi>w</mi></math>"#, "⠧⠀⠌⠨⠨⠐⠱⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>⋡</mo><mi>w</mi></math>"#, "⠧⠀⠌⠨⠨⠐⠱⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>∝</mo><mi>w</mi></math>"#, "⠧⠀⠸⠿⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>∉</mo><mi>w</mi></math>"#, "⠧⠀⠌⠈⠑⠀⠺")?;
+    return Ok(());
+}
