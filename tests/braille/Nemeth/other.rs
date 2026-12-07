@@ -340,3 +340,51 @@ fn wave004_compare_nested_inclusion_signs() -> Result<()> {
     test_braille("Nemeth", r#"<math><mi>v</mi><mo>≪</mo><mi>w</mi></math>"#, "⠧⠀⠐⠅⠈⠐⠅⠻⠀⠺")?;
     return Ok(());
 }
+
+// Same final cells, different origins: Unicode fallback versus authored braille.
+#[test]
+fn unicode_fallback_provenance() {
+    use libmathcat::{abs_rules_dir_path, get_braille, get_braille_with_diagnostics, set_mathml, set_preference, set_rules_dir, BrailleDiagnostic};
+
+    set_rules_dir(abs_rules_dir_path()).unwrap();
+    set_preference("Language", "en").unwrap();
+    set_preference("BrailleCode", "Nemeth").unwrap();
+    set_preference("BrailleNavHighlight", "Off").unwrap();
+    let cells = "⠄⠸⠡⠭⠐⠴⠴⠴⠴⠁⠉⠄";
+    set_mathml("<math><mo>¬</mo></math>").unwrap();
+    let generated = get_braille_with_diagnostics("").unwrap();
+    assert_eq!(generated.cells, cells);
+    assert_eq!(get_braille("").unwrap(), cells);
+    assert_eq!(generated.diagnostics, [BrailleDiagnostic::UnicodeFallback { character: '¬' }]);
+
+    set_mathml(format!("<math><mtext>{cells}</mtext></math>")).unwrap();
+    let authored = get_braille_with_diagnostics("").unwrap();
+    assert_eq!(authored.cells, cells);
+    assert!(authored.diagnostics.is_empty());
+}
+
+// Both replacement contexts report events, in order, without changing the cells.
+#[test]
+fn unicode_fallback_provenance_contexts() {
+    use libmathcat::{abs_rules_dir_path, get_braille, get_braille_with_diagnostics, set_mathml, set_preference, set_rules_dir, BrailleDiagnostic};
+
+    set_rules_dir(abs_rules_dir_path()).unwrap();
+    set_preference("Language", "en").unwrap();
+    set_preference("BrailleCode", "Nemeth").unwrap();
+    set_preference("BrailleNavHighlight", "All").unwrap();
+    for (markup, id, characters) in [
+        ("<math><mtext id='check'>☯🧪☯</mtext></math>", "check", "☯🧪☯"),
+        ("<math><ms lquote='☯'>z</ms></math>", "", "☯"),
+        ("<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>", "", ""),
+        ("<math/>", "", ""),
+    ] {
+        set_mathml(markup).unwrap();
+        let translation = get_braille_with_diagnostics(id).unwrap();
+        assert_eq!(translation.cells, get_braille(id).unwrap());
+        assert_eq!(
+            translation.diagnostics,
+            characters.chars().map(|character| BrailleDiagnostic::UnicodeFallback { character }).collect::<Vec<_>>(),
+            "{markup}"
+        );
+    }
+}

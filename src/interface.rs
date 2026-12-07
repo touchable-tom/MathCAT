@@ -391,6 +391,35 @@ pub fn get_braille(nav_node_id: impl AsRef<str>) -> Result<String> {
     });
 }
 
+/// A fallback event raised while translating braille.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum BrailleDiagnostic {
+    /// No Unicode rule was found and the engine generated a technical escape.
+    UnicodeFallback { character: char },
+}
+
+/// A braille translation plus the fallback events observed during the request.
+#[derive(Debug)]
+pub struct BrailleTranslation {
+    pub cells: String,
+    pub diagnostics: Vec<BrailleDiagnostic>,
+}
+
+/// Translate the current expression once, with the same cells and highlighting as [get_braille].
+///
+/// Diagnostics are Unicode fallback events observed during translation, in engine evaluation order.
+/// They have no source or output positions. An empty list means this generator reported no events.
+/// It does not validate the mathematics or assign provenance to literal or rule-supplied cells.
+/// On error no partial translation or events are returned.
+pub fn get_braille_with_diagnostics(nav_node_id: impl AsRef<str>) -> Result<BrailleTranslation> {
+    return with_mathml(|mathml| {
+        return crate::braille::with_diagnostics(|| {
+            return Ok(crate::braille::braille_mathml(mathml, nav_node_id.as_ref())?.0);
+        });
+    });
+}
+
 /// Get the braille associated with the current navigation focus of the MathML that was set by [`set_mathml`].
 /// The braille returned depends upon the preference for the `code` preference (default `Nemeth`).
 /// The returned braille is brailled as if the current navigation focus is the entire expression to be brailled.

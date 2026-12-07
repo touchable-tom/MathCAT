@@ -3195,7 +3195,11 @@ impl<'c, 's:'c, 'r, 'm:'c> SpeechRulesWithContext<'c, 's,'m> {
             return Ok(self.escape_string_for_safety(String::from(ch)));
         } else {                                    // Emulate what NVDA does: generate (including single quotes) '\xhhhh' or '\yhhhhhh'
             let prefix_indicator = if ch_as_u32 < 1<<16 {'x'} else {'y'};
-            return self.replace_chars( &format!("'\\{prefix_indicator}{:06x}'", ch_as_u32), mathml);
+            let braille = self.replace_chars(&format!("'\\{prefix_indicator}{:06x}'", ch_as_u32), mathml)?;
+            if rules.name == RulesFor::Braille {
+                crate::braille::record_unicode_fallback(ch);
+            }
+            return Ok(braille);
         }
     }
 }

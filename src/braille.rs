@@ -8,6 +8,7 @@ use crate::errors::*;
 use crate::pretty_print::mml_to_string;
 use crate::prefs::PreferenceManager;
 use std::cell::Ref;
+use crate::interface::{BrailleDiagnostic, BrailleTranslation};
 use lazy_regex::{lazy_regex, Lazy};
 use regex::{Captures, Regex, RegexSet};
 use phf::{phf_map, phf_set};
@@ -18,6 +19,35 @@ use std::ops::Range;
 use std::sync::LazyLock;
 #[allow(unused_imports)]
 use log::{debug, error};
+
+thread_local! {
+    // Both the main rules context and the BrailleChars XPath helper execute on this thread.
+    static BRAILLE_DIAGNOSTICS: RefCell<Option<Vec<BrailleDiagnostic>>> = const { RefCell::new(None) };
+}
+
+pub(crate) fn record_unicode_fallback(character: char) {
+    BRAILLE_DIAGNOSTICS.with(|slot| {
+        if let Some(events) = slot.borrow_mut().as_mut() {
+            events.push(BrailleDiagnostic::UnicodeFallback { character });
+        }
+    });
+}
+
+pub(crate) fn with_diagnostics(translate: impl FnOnce() -> Result<String>) -> Result<BrailleTranslation> {
+    struct Restore(Option<Vec<BrailleDiagnostic>>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            BRAILLE_DIAGNOSTICS.with(|slot| {
+                slot.replace(self.0.take());
+            });
+        }
+    }
+
+    let _restore = Restore(BRAILLE_DIAGNOSTICS.with(|slot| slot.replace(Some(Vec::new()))));
+    let cells = translate()?;
+    let diagnostics = BRAILLE_DIAGNOSTICS.with(|slot| slot.take().expect("active braille diagnostics scope"));
+    return Ok(BrailleTranslation { cells, diagnostics });
+}
 
 fn is_ueb_prefix(ch: char) -> bool {
     matches!(ch, '⠼' | '⠈' | '⠘' | '⠸' | '⠐' | '⠨' | '⠰' | '⠠')
@@ -4730,5 +4760,35 @@ mod tests {
             let u = ascii_to_uncontracted_braille(w);
             eprintln!("{w}: contracted={c} uncontracted={u} ok={}", c == u);
         }
+    }
+}
+
+#[cfg(test)]
+mod diagnostic_tests {
+    use super::{record_unicode_fallback, with_diagnostics, BrailleDiagnostic};
+    use crate::errors::anyhow;
+
+    // A failed or unwinding request cannot leave its events for a caller, nested scope or another thread.
+    #[test]
+    fn diagnostic_scope_restores_previous_request() {
+        let outside = with_diagnostics(|| {
+            record_unicode_fallback('¬');
+            assert!(with_diagnostics(|| {
+                record_unicode_fallback('☯');
+                return Err(anyhow!("failed translation"));
+            }).is_err());
+            assert!(std::panic::catch_unwind(|| with_diagnostics(|| {
+                record_unicode_fallback('🧪');
+                panic!("unwinding translation");
+            })).is_err());
+            let other_thread = std::thread::spawn(|| with_diagnostics(|| {
+                record_unicode_fallback('€');
+                return Ok(String::new());
+            }).unwrap());
+            assert_eq!(other_thread.join().unwrap().diagnostics, [BrailleDiagnostic::UnicodeFallback { character: '€' }]);
+            return Ok(String::from("⠁"));
+        }).unwrap();
+        assert_eq!(outside.diagnostics, [BrailleDiagnostic::UnicodeFallback { character: '¬' }]);
+        assert!(with_diagnostics(|| Ok(String::new())).unwrap().diagnostics.is_empty());
     }
 }
