@@ -272,7 +272,6 @@
         else: [t: "⠳"]          # absolute value, others???
  - "}": [t: "⠨⠾"]               # 0x007D (Right curly bracket)
  - "~": [t: "⠈⠱"]               # 0x007E (Tilde)
- - "¬": [t: ""]                 # 0x00AC (Not sign)
  - "¯": [t: "⠱"]                # 0x00AF (bar)
  - "°": [t: "⠨⠡"]              # 0x00B0 (Degree sign)
  - "±": [t: "⠬⠤"]               # 0x00B1 (Plus-minus sign)

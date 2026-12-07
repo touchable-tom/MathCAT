@@ -279,3 +279,15 @@ fn wave003_crossed_h_identifier() -> Result<()> {
     test_braille("Nemeth", "<math><mi>ℏ</mi></math>", "⠈⠓")?;
     return test_braille("Nemeth", "<math><mi>ħ</mi><mo>+</mo><mi>ℏ</mi></math>", "⠈⠓⠬⠈⠓");
 }
+
+#[test]
+fn wave004_visible_not_uses_technical_fallback() -> Result<()> {
+    // Unprovided visible NOT uses MathCAT’s existing Unicode escape, unlike relation negation or an omission.
+    test_braille("Nemeth", r#"<math><mo>¬</mo></math>"#, "⠄⠸⠡⠭⠐⠴⠴⠴⠴⠁⠉⠄")?;
+    test_braille("Nemeth", r#"<math><mi>¬</mi></math>"#, "⠄⠸⠡⠭⠐⠴⠴⠴⠴⠁⠉⠄")?;
+    test_braille("Nemeth", r#"<math><mo>¬</mo><mi>v</mi></math>"#, "⠄⠸⠡⠭⠐⠴⠴⠴⠴⠁⠉⠄⠰⠧")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>≠</mo><mi>w</mi></math>"#, "⠧⠀⠌⠨⠅⠀⠺")?;
+    test_braille("Nemeth", r#"<math><mspace width="0.5em"/></math>"#, "⠿")?;
+    test_braille("Nemeth", r#"<math><mi>v</mi><mo>⁢</mo><mi>w</mi></math>"#, "⠧⠺")?;
+    return Ok(());
+}
